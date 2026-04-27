@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>킹받는 회원가입</title>
+    <style>
+        body {
+            font-family: 'Pretendard', sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden; /* 버튼이 화면 밖으로 나가는 것 방지 */
+        }
+        .form-container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            width: 300px;
+            text-align: center;
+            z-index: 10;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0 20px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+        .btn-container {
+            height: 50px; /* 버튼이 도망가도 레이아웃이 무너지지 않게 영역 확보 */
+        }
+        #runaway-btn {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease-out; /* 도망가는 모션에 약간의 애니메이션 추가 */
+        }
+        #runaway-btn:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="form-container">
+        <h2>회원가입</h2>
+        <p>거의 다 왔습니다!</p>
+        
+        <div style="text-align: left;">
+            <label>이름</label>
+            <input type="text" placeholder="이름을 입력하세요">
+            
+            <label>이메일</label>
+            <input type="text" placeholder="이메일을 입력하세요">
+        </div>
+
+        <div class="btn-container">
+            <button id="runaway-btn">가입 완료하기</button>
+        </div>
+    </div>
+
+    <script>
+        const button = document.getElementById('runaway-btn');
+        
+        // 킹받는 도발 멘트 리스트
+        const taunts = [
+            "어림없지!", "잡아보시지ㅋㅋ", "너무 느린데요?", 
+            "여기 아님!", "마우스에 땀난 듯", "포기하면 편해", 
+            "가입 완료하기", "가입 완료하기" // 원래 텍스트도 섞어서 희망고문
+        ];
+
+        // 마우스가 다가오면 도망가는 이벤트
+        button.addEventListener('mouseover', function() {
+            // 버튼을 절대 좌표(absolute)로 변경하여 자유롭게 이동 가능하게 함
+            this.style.position = 'absolute';
+            
+            // 화면 크기 내에서 랜덤한 X, Y 좌표 생성
+            // 버튼 크기(offsetWidth/Height)를 빼서 화면 밖으로 나가는 것을 방지
+            const randomX = Math.floor(Math.random() * (window.innerWidth - this.offsetWidth));
+            const randomY = Math.floor(Math.random() * (window.innerHeight - this.offsetHeight));
+            
+            this.style.left = `${randomX}px`;
+            this.style.top = `${randomY}px`;
+            
+            // 텍스트 랜덤 변경으로 타격감 2배
+            this.innerText = taunts[Math.floor(Math.random() * taunts.length)];
+        });
+
+        // 사용자가 Tab 키로 포커스를 잡고 엔터를 치는 꼼수 방지
+        button.addEventListener('focus', function() {
+            this.blur(); // 포커스를 강제로 해제하여 키보드 입력을 무력화
+        });
+
+        // 기적적으로 클릭에 성공했을 때의 로직 (하지만 우승을 위해 절대 호락호락하게 넘겨주지 않음)
+        button.addEventListener('click', function() {
+            alert('앗, 잡혔다!\n\n...하지만 아쉽게도 모든 폼이 초기화되었습니다 ^^ 처음부터 다시 입력해주세요.');
+            // 폼 초기화 로직 (시각적 절망감 극대화)
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => input.value = '');
+            
+            // 버튼 원위치
+            this.style.position = 'static';
+            this.innerText = '가입 완료하기';
+        });
+    </script>
+
+</body>
+</html>
