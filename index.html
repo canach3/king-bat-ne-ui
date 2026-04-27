@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>킹받는 회원가입</title>
+    <title>킹받는 회원가입 V2</title>
     <style>
         body {
             font-family: 'Pretendard', sans-serif;
@@ -13,17 +13,34 @@
             align-items: center;
             height: 100vh;
             margin: 0;
-            overflow: hidden; /* 버튼이 화면 밖으로 나가는 것 방지 */
+            overflow: hidden;
+            cursor: wait; /* 함정 1: 마우스 커서가 항상 '로딩 중'으로 보임 */
         }
+        
+        /* 함정 2: 모니터에 묻은 먼지 에디션 (사용자가 화면을 닦게 만듦) */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 42%;
+            left: 55%;
+            width: 3px;
+            height: 3px;
+            background-color: rgba(0, 0, 0, 0.7);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
         .form-container {
             background-color: white;
             padding: 40px;
             border-radius: 12px;
             box-shadow: 0 8px 24px rgba(0,0,0,0.1);
-            width: 300px;
+            width: 320px;
             text-align: center;
             z-index: 10;
         }
+        
         input {
             width: 100%;
             padding: 10px;
@@ -31,10 +48,13 @@
             border: 1px solid #ccc;
             border-radius: 6px;
             box-sizing: border-box;
+            cursor: text;
         }
+        
         .btn-container {
-            height: 50px; /* 버튼이 도망가도 레이아웃이 무너지지 않게 영역 확보 */
+            height: 50px;
         }
+        
         #runaway-btn {
             background-color: #007bff;
             color: white;
@@ -44,10 +64,22 @@
             font-weight: bold;
             border-radius: 6px;
             cursor: pointer;
-            transition: all 0.15s ease-out; /* 도망가는 모션에 약간의 애니메이션 추가 */
+            transition: all 0.1s linear;
+            position: relative;
         }
-        #runaway-btn:hover {
-            background-color: #0056b3;
+
+        /* 함정 3: 가짜 버튼 (잔상) CSS */
+        .fake-btn {
+            position: absolute;
+            background-color: #e0e0e0;
+            color: #a0a0a0;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: not-allowed;
+            z-index: 1;
         }
     </style>
 </head>
@@ -55,14 +87,14 @@
 
     <div class="form-container">
         <h2>회원가입</h2>
-        <p>거의 다 왔습니다!</p>
+        <p>인내심 테스트에 오신 것을 환영합니다.</p>
         
         <div style="text-align: left;">
-            <label>이름</label>
-            <input type="text" placeholder="이름을 입력하세요">
+            <label>아이디</label>
+            <input type="text" id="userid" placeholder="아이디를 입력하세요">
             
-            <label>이메일</label>
-            <input type="text" placeholder="이메일을 입력하세요">
+            <label>비밀번호</label>
+            <input type="password" id="password" placeholder="비밀번호를 입력하세요">
         </div>
 
         <div class="btn-container">
@@ -71,47 +103,96 @@
     </div>
 
     <script>
-        const button = document.getElementById('runaway-btn');
+        // --- 입력 필드 함정 로직 ---
         
-        // 킹받는 도발 멘트 리스트
+        const useridInput = document.getElementById('userid');
+        const passwordInput = document.getElementById('password');
+
+        // 1. 아이디 필드: 포커스를 잃으면(다른 곳을 클릭하면) 글자가 뒤집힘
+        useridInput.addEventListener('blur', function() {
+            if(this.value) {
+                this.value = this.value.split('').reverse().join('');
+                console.log("아이디가 뒤집혔습니다. 사용자는 눈치채지 못하길...");
+            }
+        });
+
+        // 2. 비밀번호 필드: 백스페이스나 딜리트 키를 누르면 전체 초기화
+        passwordInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Backspace' || e.key === 'Delete') {
+                e.preventDefault(); // 기본 지우기 동작 막기
+                this.value = ''; // 싹 다 지워버림
+                alert('🚨 보안상 이유로 한 글자라도 지우면 처음부터 다시 입력해야 합니다.');
+            }
+        });
+
+
+        // --- 도망가는 버튼 함정 로직 ---
+
+        const button = document.getElementById('runaway-btn');
+        let scale = 1; // 버튼 크기 변수
+        let fakeCount = 0; // 잔상 개수 제한
+
         const taunts = [
             "어림없지!", "잡아보시지ㅋㅋ", "너무 느린데요?", 
             "여기 아님!", "마우스에 땀난 듯", "포기하면 편해", 
-            "가입 완료하기", "가입 완료하기" // 원래 텍스트도 섞어서 희망고문
+            "점점 작아지죠?", "이건 잔상입니다"
         ];
 
-        // 마우스가 다가오면 도망가는 이벤트
         button.addEventListener('mouseover', function() {
-            // 버튼을 절대 좌표(absolute)로 변경하여 자유롭게 이동 가능하게 함
+            const currentX = this.getBoundingClientRect().left;
+            const currentY = this.getBoundingClientRect().top;
+
             this.style.position = 'absolute';
             
             // 화면 크기 내에서 랜덤한 X, Y 좌표 생성
-            // 버튼 크기(offsetWidth/Height)를 빼서 화면 밖으로 나가는 것을 방지
             const randomX = Math.floor(Math.random() * (window.innerWidth - this.offsetWidth));
             const randomY = Math.floor(Math.random() * (window.innerHeight - this.offsetHeight));
             
             this.style.left = `${randomX}px`;
             this.style.top = `${randomY}px`;
-            
-            // 텍스트 랜덤 변경으로 타격감 2배
             this.innerText = taunts[Math.floor(Math.random() * taunts.length)];
+
+            // 함정 4: 도망갈 때마다 버튼 크기가 5%씩 작아짐 (최소 30%까지만)
+            if (scale > 0.3) {
+                scale -= 0.05;
+                this.style.transform = `scale(${scale})`;
+            }
+
+            // 함정 5: 도망간 자리에 가짜 버튼(잔상) 남기기 (최대 10개)
+            if (fakeCount < 10 && currentX !== 0) {
+                const fakeBtn = document.createElement('button');
+                fakeBtn.innerText = '가입 완료하기';
+                fakeBtn.className = 'fake-btn';
+                fakeBtn.style.left = `${currentX}px`;
+                fakeBtn.style.top = `${currentY}px`;
+                
+                // 가짜 버튼을 누르면 약올리기
+                fakeBtn.addEventListener('click', () => {
+                    alert('이건 제 잔상입니다만? 😎');
+                });
+
+                document.body.appendChild(fakeBtn);
+                fakeCount++;
+            }
         });
 
-        // 사용자가 Tab 키로 포커스를 잡고 엔터를 치는 꼼수 방지
         button.addEventListener('focus', function() {
-            this.blur(); // 포커스를 강제로 해제하여 키보드 입력을 무력화
+            this.blur(); 
         });
 
-        // 기적적으로 클릭에 성공했을 때의 로직 (하지만 우승을 위해 절대 호락호락하게 넘겨주지 않음)
         button.addEventListener('click', function() {
             alert('앗, 잡혔다!\n\n...하지만 아쉽게도 모든 폼이 초기화되었습니다 ^^ 처음부터 다시 입력해주세요.');
-            // 폼 초기화 로직 (시각적 절망감 극대화)
-            const inputs = document.querySelectorAll('input');
-            inputs.forEach(input => input.value = '');
+            useridInput.value = '';
+            passwordInput.value = '';
             
-            // 버튼 원위치
             this.style.position = 'static';
             this.innerText = '가입 완료하기';
+            this.style.transform = 'scale(1)';
+            scale = 1;
+
+            // 잔상들 모두 지우기
+            document.querySelectorAll('.fake-btn').forEach(btn => btn.remove());
+            fakeCount = 0;
         });
     </script>
 
