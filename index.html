@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>킹받는 회원가입 V2</title>
+    <title>킹받는 회원가입 V2.1</title>
     <style>
         body {
             font-family: 'Pretendard', sans-serif;
@@ -14,10 +14,10 @@
             height: 100vh;
             margin: 0;
             overflow: hidden;
-            cursor: wait; /* 함정 1: 마우스 커서가 항상 '로딩 중'으로 보임 */
+            cursor: wait; /* 함정 1: 무한 로딩 커서 */
         }
-        
-        /* 함정 2: 모니터에 묻은 먼지 에디션 (사용자가 화면을 닦게 만듦) */
+
+        /* 함정 2: 모니터 먼지 에디션 */
         body::after {
             content: '';
             position: fixed;
@@ -40,7 +40,7 @@
             text-align: center;
             z-index: 10;
         }
-        
+
         input {
             width: 100%;
             padding: 10px;
@@ -50,11 +50,11 @@
             box-sizing: border-box;
             cursor: text;
         }
-        
+
         .btn-container {
             height: 50px;
         }
-        
+
         #runaway-btn {
             background-color: #007bff;
             color: white;
@@ -68,7 +68,7 @@
             position: relative;
         }
 
-        /* 함정 3: 가짜 버튼 (잔상) CSS */
+        /* 함정 3: 가짜 버튼 (잔상) */
         .fake-btn {
             position: absolute;
             background-color: #e0e0e0;
@@ -85,116 +85,122 @@
 </head>
 <body>
 
-    <div class="form-container">
-        <h2>회원가입</h2>
-        <p>인내심 테스트에 오신 것을 환영합니다.</p>
-        
-        <div style="text-align: left;">
-            <label>아이디</label>
-            <input type="text" id="userid" placeholder="아이디를 입력하세요">
-            
-            <label>비밀번호</label>
-            <input type="password" id="password" placeholder="비밀번호를 입력하세요">
-        </div>
+<div class="form-container">
+    <h2>회원가입</h2>
+    <p>인내심 테스트에 오신 것을 환영합니다.</p>
 
-        <div class="btn-container">
-            <button id="runaway-btn">가입 완료하기</button>
-        </div>
+    <div style="text-align: left;">
+        <label>아이디</label>
+        <input type="text" id="userid" placeholder="아이디를 입력하세요">
+
+        <label>비밀번호</label>
+        <input type="password" id="password" placeholder="비밀번호를 입력하세요">
     </div>
 
-    <script>
-        // --- 입력 필드 함정 로직 ---
-        
-        const useridInput = document.getElementById('userid');
-        const passwordInput = document.getElementById('password');
+    <div class="btn-container">
+        <button id="runaway-btn">가입 완료하기</button>
+    </div>
+</div>
 
-        // 1. 아이디 필드: 포커스를 잃으면(다른 곳을 클릭하면) 글자가 뒤집힘
-        useridInput.addEventListener('blur', function() {
-            if(this.value) {
-                this.value = this.value.split('').reverse().join('');
-                console.log("아이디가 뒤집혔습니다. 사용자는 눈치채지 못하길...");
-            }
-        });
+<script>
+    // --- 입력 필드 함정 로직 ---
+    const useridInput = document.getElementById('userid');
+    const passwordInput = document.getElementById('password');
 
-        // 2. 비밀번호 필드: 백스페이스나 딜리트 키를 누르면 전체 초기화
-        passwordInput.addEventListener('keydown', function(e) {
-            if (e.key === 'Backspace' || e.key === 'Delete') {
-                e.preventDefault(); // 기본 지우기 동작 막기
-                this.value = ''; // 싹 다 지워버림
-                alert('🚨 보안상 이유로 한 글자라도 지우면 처음부터 다시 입력해야 합니다.');
-            }
-        });
+    // 청개구리 아이디 필드
+    useridInput.addEventListener('blur', function() {
+        if(this.value) {
+            this.value = this.value.split('').reverse().join('');
+        }
+    });
+
+    // 철벽 방어 비밀번호 필드
+    passwordInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Backspace' || e.key === 'Delete') {
+            e.preventDefault();
+            this.value = '';
+            alert('🚨 보안상 이유로 한 글자라도 지우면 처음부터 다시 입력해야 합니다.');
+        }
+    });
 
 
-        // --- 도망가는 버튼 함정 로직 ---
+    // --- 도망가는 버튼 함정 로직 ---
+    const button = document.getElementById('runaway-btn');
+    let scale = 1;
+    let fakeCount = 0;
 
-        const button = document.getElementById('runaway-btn');
-        let scale = 1; // 버튼 크기 변수
-        let fakeCount = 0; // 잔상 개수 제한
+    // 👑 사용자가 직접 선택한 희망고문 멘트들
+    const taunts = [
+        "하아.. 하아.. 쥐났음 ㅠㅠ 진짜 못 움직임 빨리 누르셈",
+        "헥헥... 형님 피지컬 폼 미쳤다... 저 이제 포기함 O-<-<",
+        "아 발목 삐었음;; 못 도망감 ㅠㅠ (진짜임)",
+        "항복!! 🙌 더 이상 갈 데도 없음 ㅠㅠ (사실 있음)",
+        "아 ㅋㅋ 이번엔 진짜 안 튐 (내 손모가지 건다)",
+        "형님, 찐으로 무릎 꿇었습니다. 여기서 딱 대기탑니다.",
+        "이번에 피하면 내가 님 똥개임 왈왈! 🐶",
+        "진짜 맹세코 이번 한 번만 가만히 있겠습니다 충성충성",
+        "아 쫌! 구라 안 치고 이제 진짜 안 도망간다고 ㅋㅋㅋ",
+        "눈 딱 감고 한 번만 맞아줌 ㅋㅋ 빨리 치셈",
+        "아 ㅋㅋ 속는 셈 치고 한 번만 더 와보셈 (진짜 안 피함)",
+        "진짜 마지막 양심 선언: 여기서 딱 1초 대기함. 빨리!"
+    ];
 
-        const taunts = [
-            "어림없지!", "잡아보시지ㅋㅋ", "너무 느린데요?", 
-            "여기 아님!", "마우스에 땀난 듯", "포기하면 편해", 
-            "점점 작아지죠?", "이건 잔상입니다"
-        ];
+    button.addEventListener('mouseover', function() {
+        const currentX = this.getBoundingClientRect().left;
+        const currentY = this.getBoundingClientRect().top;
 
-        button.addEventListener('mouseover', function() {
-            const currentX = this.getBoundingClientRect().left;
-            const currentY = this.getBoundingClientRect().top;
+        this.style.position = 'absolute';
 
-            this.style.position = 'absolute';
-            
-            // 화면 크기 내에서 랜덤한 X, Y 좌표 생성
-            const randomX = Math.floor(Math.random() * (window.innerWidth - this.offsetWidth));
-            const randomY = Math.floor(Math.random() * (window.innerHeight - this.offsetHeight));
-            
-            this.style.left = `${randomX}px`;
-            this.style.top = `${randomY}px`;
-            this.innerText = taunts[Math.floor(Math.random() * taunts.length)];
+        const randomX = Math.floor(Math.random() * (window.innerWidth - this.offsetWidth));
+        const randomY = Math.floor(Math.random() * (window.innerHeight - this.offsetHeight));
 
-            // 함정 4: 도망갈 때마다 버튼 크기가 5%씩 작아짐 (최소 30%까지만)
-            if (scale > 0.3) {
-                scale -= 0.05;
-                this.style.transform = `scale(${scale})`;
-            }
+        this.style.left = `${randomX}px`;
+        this.style.top = `${randomY}px`;
 
-            // 함정 5: 도망간 자리에 가짜 버튼(잔상) 남기기 (최대 10개)
-            if (fakeCount < 10 && currentX !== 0) {
-                const fakeBtn = document.createElement('button');
-                fakeBtn.innerText = '가입 완료하기';
-                fakeBtn.className = 'fake-btn';
-                fakeBtn.style.left = `${currentX}px`;
-                fakeBtn.style.top = `${currentY}px`;
-                
-                // 가짜 버튼을 누르면 약올리기
-                fakeBtn.addEventListener('click', () => {
-                    alert('이건 제 잔상입니다만? 😎');
-                });
+        // 배열에서 랜덤하게 멘트 뽑아오기
+        this.innerText = taunts[Math.floor(Math.random() * taunts.length)];
 
-                document.body.appendChild(fakeBtn);
-                fakeCount++;
-            }
-        });
+        // 점점 작아지는 마법
+        if (scale > 0.3) {
+            scale -= 0.05;
+            this.style.transform = `scale(${scale})`;
+        }
 
-        button.addEventListener('focus', function() {
-            this.blur(); 
-        });
+        // 가짜 버튼(잔상) 남기기
+        if (fakeCount < 10 && currentX !== 0) {
+            const fakeBtn = document.createElement('button');
+            fakeBtn.innerText = '가입 완료하기';
+            fakeBtn.className = 'fake-btn';
+            fakeBtn.style.left = `${currentX}px`;
+            fakeBtn.style.top = `${currentY}px`;
 
-        button.addEventListener('click', function() {
-            alert('앗, 잡혔다!\n\n...하지만 아쉽게도 모든 폼이 초기화되었습니다 ^^ 처음부터 다시 입력해주세요.');
-            useridInput.value = '';
-            passwordInput.value = '';
-            
-            this.style.position = 'static';
-            this.innerText = '가입 완료하기';
-            this.style.transform = 'scale(1)';
-            scale = 1;
+            fakeBtn.addEventListener('click', () => {
+                alert('이건 제 잔상입니다만? 😎');
+            });
 
-            // 잔상들 모두 지우기
-            document.querySelectorAll('.fake-btn').forEach(btn => btn.remove());
-            fakeCount = 0;
-        });
-    </script>
+            document.body.appendChild(fakeBtn);
+            fakeCount++;
+        }
+    });
+
+    button.addEventListener('focus', function() {
+        this.blur();
+    });
+
+    button.addEventListener('click', function() {
+        alert('앗, 잡혔다!\n\n...하지만 아쉽게도 모든 폼이 초기화되었습니다 ^^ 처음부터 다시 입력해주세요.');
+        useridInput.value = '';
+        passwordInput.value = '';
+
+        this.style.position = 'static';
+        this.innerText = '가입 완료하기';
+        this.style.transform = 'scale(1)';
+        scale = 1;
+
+        document.querySelectorAll('.fake-btn').forEach(btn => btn.remove());
+        fakeCount = 0;
+    });
+</script>
 
 </body>
 </html>
